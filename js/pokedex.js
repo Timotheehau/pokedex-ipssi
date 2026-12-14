@@ -116,8 +116,11 @@ function normalize(text) {
  * @returns {Pokemon[]}
  */
 function getVisiblePokemons() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « getVisiblePokemons ».
-  return allPokemons;
+  const query = normalize(criteria.query.trim());
+  const visible = allPokemons.filter(
+    (pokemon) => normalize(pokemon.name).includes(query) || `#${pokemon.number}`.includes(query)
+  );
+  return visible.sort((a, b) => (criteria.sort === 'name' ? a.name.localeCompare(b.name, 'fr') : a.id - b.id));
 }
 
 /** Fourni : affiche la liste selon les critères actuels. */
