@@ -148,7 +148,9 @@ function renderTeam() {
 
   document.querySelector('#team-form button').disabled = team.length === 0;
 
-  // TODO ★★★ Les emplacements de « Mon équipe » : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 3, section « Les emplacements ».
+  const members = team.map((id) => allPokemons.find((pokemon) => pokemon.id === id));
+  const emptySlots = Array.from({ length: TEAM_MAX - members.length }, createEmptySlot);
+  document.querySelector('#team-slots').replaceChildren(...members.map(createSlot), ...emptySlots);
 }
 
 /**
