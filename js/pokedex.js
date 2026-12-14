@@ -170,7 +170,14 @@ function setupList() {
     showDetail(Number(card.dataset.id));
   });
 
-  // TODO ★★★ Les flèches de la fiche : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 2, section « Les flèches ».
+  const showNeighbour = (offset) => {
+    const neighbour = allPokemons[allPokemons.indexOf(currentPokemon) + offset];
+    if (neighbour) {
+      showDetail(neighbour.id);
+    }
+  };
+  document.querySelector('#detail-prev').addEventListener('click', () => showNeighbour(-1));
+  document.querySelector('#detail-next').addEventListener('click', () => showNeighbour(1));
 }
 
 /**
