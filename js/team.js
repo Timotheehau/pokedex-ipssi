@@ -151,6 +151,8 @@ function renderTeam() {
   const members = team.map((id) => allPokemons.find((pokemon) => pokemon.id === id));
   const emptySlots = Array.from({ length: TEAM_MAX - members.length }, createEmptySlot);
   document.querySelector('#team-slots').replaceChildren(...members.map(createSlot), ...emptySlots);
+
+  renderSummary(members);
 }
 
 /**
@@ -275,5 +277,29 @@ function createEmptySlot() {
  * @param {Pokemon[]} members
  */
 function renderSummary(members) {
-  // TODO Bonus ★★★ Indices : page de l'étape 3, section « renderSummary ».
+  const summary = document.querySelector('#team-summary');
+
+  if (members.length === 0) {
+    const waiting = document.createElement('p');
+    waiting.className = 'summary-empty';
+    waiting.textContent = 'Ajoutez des Pokémon depuis leur fiche : le résumé apparaîtra ici.';
+    summary.replaceChildren(waiting);
+    return;
+  }
+
+  const types = members.flatMap((pokemon) => pokemon.types);
+  const uniqueTypes = types.filter((type, index) => types.findIndex((other) => other.key === type.key) === index);
+  const typeList = document.createElement('ul');
+  typeList.className = 'summary-types';
+  typeList.append(...uniqueTypes.map(createTypePill));
+
+  const totals = members.map((pokemon) => pokemon.stats.reduce((sum, stat) => sum + stat.value, 0));
+  const average = Math.round(totals.reduce((sum, total) => sum + total, 0) / members.length);
+  const strong = document.createElement('strong');
+  strong.textContent = average;
+  const averageText = document.createElement('p');
+  averageText.className = 'summary-empty';
+  averageText.append('Moyenne du total des statistiques : ', strong);
+
+  summary.replaceChildren(typeList, averageText);
 }
