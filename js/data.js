@@ -1,8 +1,6 @@
-// Étape 1 : récupérer les Pokémon et transformer les données brutes en objets propres.
+// Étape 1, la solution : récupérer les Pokémon et transformer les données brutes en objets propres.
 // Niveaux : ★ facile, ★★ moyen, ★★★ difficile. Les fonctions sont rangées dans cet ordre.
-// Chaque fonction a sa spécification juste au-dessus d'elle : ce qu'elle reçoit (avec un exemple réel),
-// ce qu'elle renvoie (avec un exemple) et ses règles. La page de l'étape 1 dit pourquoi elle existe
-// et donne des indices.
+// Chaque fonction garde sa spécification juste au-dessus d'elle, comme dans le fichier de départ.
 
 // L'adresse du jeu de données. Si « Impossible de charger les Pokémon » s'affiche et que la console
 // dit « Failed to fetch », ton réseau bloque peut-être github.io : utilise la copie de ce dépôt
@@ -39,7 +37,7 @@ const STAT_LABELS = {
  * @returns {string}
  */
 function formatNumber(id) {
-  return id.toString().padStart(3, '0');
+  return String(id).padStart(3, '0');
 }
 
 /**
@@ -61,8 +59,8 @@ function formatNumber(id) {
  * @returns {string}
  */
 function getFrenchName(names) {
-  const frenchName = names.find((name) => name.language === "fr");
-  return frenchName ? frenchName.name : "";
+  const french = names.find((entry) => entry.language === 'fr');
+  return french ? french.name : '';
 }
 
 /**
@@ -87,7 +85,7 @@ function getFrenchName(names) {
  * @returns {string}
  */
 function getImage(sprites) {
-  return sprites.other["official-artwork"].front_default;
+  return sprites.other['official-artwork'].front_default;
 }
 
 // ---------- ★★ Une fonction par champ, puis l'assemblage ----------
@@ -108,7 +106,7 @@ function getImage(sprites) {
  */
 function formatHeight(decimeters) {
   const meters = decimeters / 10;
-  return meters.toFixed(1).replace('.', ',') + ' m';
+  return `${meters.toLocaleString('fr-FR', { minimumFractionDigits: 1 })} m`;
 }
 
 /**
@@ -127,7 +125,7 @@ function formatHeight(decimeters) {
  */
 function formatWeight(hectograms) {
   const kilograms = hectograms / 10;
-  return kilograms.toFixed(1).replace('.', ',') + ' kg';
+  return `${kilograms.toLocaleString('fr-FR', { minimumFractionDigits: 1 })} kg`;
 }
 
 /**
@@ -155,12 +153,12 @@ function formatWeight(hectograms) {
  * @returns {string}
  */
 function getDescription(descriptions) {
-  const frenchDescriptions = descriptions.filter((desc) => desc.language === "fr");
-  const frenchDescription = frenchDescriptions[frenchDescriptions.length - 1];
-  if (!frenchDescription) {
-    return "";
+  const frenchDescriptions = descriptions.filter((description) => description.language === 'fr');
+  if (frenchDescriptions.length === 0) {
+    return '';
   }
-  return frenchDescription.flavor_text.replace(/\s+/g, ' ').trim();
+  const latest = frenchDescriptions.at(-1);
+  return latest.flavor_text.replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -188,11 +186,8 @@ function getDescription(descriptions) {
  */
 function getTypes(rawTypes, typesList) {
   return rawTypes.map((rawType) => {
-    const type = typesList.find((t) => t.name === rawType.type);
-    return {
-      key: rawType.type,
-      label: type ? type.names.fr : ""
-    };
+    const type = typesList.find((item) => item.name === rawType.type);
+    return { key: rawType.type, label: type.names.fr };
   });
 }
 
@@ -222,8 +217,8 @@ function getTypes(rawTypes, typesList) {
  */
 function getAbilities(rawAbilities, abilitiesList) {
   return rawAbilities.map((rawAbility) => {
-    const ability = abilitiesList.find((a) => a.name === rawAbility.ability);
-    return ability ? ability.names.fr : "";
+    const ability = abilitiesList.find((item) => item.name === rawAbility.ability);
+    return ability.names.fr;
   });
 }
 
@@ -332,7 +327,7 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
 async function fetchJson(fileName) {
   const response = await fetch(DATA_URL + fileName);
   if (!response.ok) {
-    throw new Error(`Impossible de charger le fichier ${fileName} (statut ${response.status})`);
+    throw new Error(`Impossible de charger ${fileName} (statut ${response.status})`);
   }
   return await response.json();
 }
@@ -356,11 +351,9 @@ async function fetchJson(fileName) {
  * @returns {Promise<Pokemon[]>}
  */
 async function loadPokedex() {
-  const [rawPokemons, typesList, abilitiesList] = await Promise.all([
-    fetchJson('pokemons.json'),
-    fetchJson('types.json'),
-    fetchJson('abilities.json'),
-  ]);
+  const rawPokemons = await fetchJson('pokemons.json');
+  const typesList = await fetchJson('types.json');
+  const abilitiesList = await fetchJson('abilities.json');
   return rawPokemons.map((rawPokemon) => toPokemon(rawPokemon, typesList, abilitiesList));
 }
 
