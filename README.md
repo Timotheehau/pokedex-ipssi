@@ -63,3 +63,7 @@ Les données viennent du dépôt [pokedex-data](https://github.com/mickaellamber
 - Données et images : [PokéAPI](https://pokeapi.co/).
 - Pokémon et les noms des personnages sont des marques de Nintendo, Game Freak et The Pokémon Company. Ce dépôt sert uniquement à l'apprentissage.
 - Code sous licence MIT.
+
+## Easter Egg 
+
+Pour les fans de pokemon et de binding of Isaac, un bouton vous emmène vers pokeisaac. Bon jeu !
