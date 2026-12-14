@@ -58,6 +58,7 @@ const sortButton = document.querySelector('#sort'); // le bouton de tri (# ou A)
 function createCard(pokemon) {
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'card' });
   button.dataset.id = pokemon.id;
+  button.classList.toggle('card-in-team', isInTeam(pokemon.id));
   button.append(
     Object.assign(document.createElement('span'), { className: 'card-number', textContent: `#${pokemon.number}` }),
     Object.assign(document.createElement('img'), { className: 'card-image', src: pokemon.image, alt: '', width: 72, height: 72 }),
