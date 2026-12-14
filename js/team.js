@@ -28,8 +28,7 @@ let team = [];
  * @returns {boolean}
  */
 function isInTeam(id) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « isInTeam ».
-  return false;
+  return team.includes(id);
 }
 
 /**
@@ -46,7 +45,7 @@ function isInTeam(id) {
  * @param {number} id
  */
 function removeFromTeam(id) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « removeFromTeam ».
+  team = team.filter((memberId) => memberId !== id);
 }
 
 /**
@@ -66,7 +65,15 @@ function removeFromTeam(id) {
  * @returns {{ok: boolean, message: string}}
  */
 function addToTeam(id) {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « addToTeam ».
+  const pokemon = allPokemons.find((item) => item.id === id);
+  if (isInTeam(id)) {
+    return { ok: false, message: `${pokemon.name} est déjà dans votre équipe.` };
+  }
+  if (team.length >= TEAM_MAX) {
+    return { ok: false, message: `Équipe complète (${TEAM_MAX}/${TEAM_MAX}) : retirez un Pokémon depuis Mon équipe.` };
+  }
+  team.push(id);
+  return { ok: true, message: `${pokemon.name} rejoint votre équipe !` };
 }
 
 /**
@@ -97,7 +104,22 @@ function showDetailMessage(text) {
  * @param {Pokemon} pokemon
  */
 function updateTeamButton(pokemon) {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « updateTeamButton ».
+  const button = document.querySelector('#team-toggle');
+  button.classList.remove('button-outline');
+  button.disabled = false;
+  showDetailMessage('');
+
+  if (isInTeam(pokemon.id)) {
+    button.textContent = "Dans l'équipe · Retirer";
+    button.classList.add('button-outline');
+    return;
+  }
+
+  button.textContent = "Ajouter à l'équipe";
+  if (team.length >= TEAM_MAX) {
+    button.disabled = true;
+    showDetailMessage(`Équipe complète (${TEAM_MAX}/${TEAM_MAX}) : retirez un Pokémon depuis Mon équipe.`);
+  }
 }
 
 /**
@@ -117,8 +139,20 @@ function updateTeamButton(pokemon) {
  *   - c'est la seule fonction qui affiche l'équipe : après elle, tout l'écran dit la même chose que team.
  */
 function renderTeam() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « renderTeam ».
-  // TODO ★★★ Les emplacements de « Mon équipe » : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 3, section « Les emplacements ».
+  document.querySelector('#team-count').textContent = team.length;
+  document.querySelector('#team-count-badge').textContent = team.length;
+
+  document.querySelectorAll('.card').forEach((card) => {
+    card.classList.toggle('card-in-team', isInTeam(Number(card.dataset.id)));
+  });
+
+  document.querySelector('#team-form button').disabled = team.length === 0;
+
+  const members = team.map((id) => allPokemons.find((pokemon) => pokemon.id === id));
+  const emptySlots = Array.from({ length: TEAM_MAX - members.length }, createEmptySlot);
+  document.querySelector('#team-slots').replaceChildren(...members.map(createSlot), ...emptySlots);
+
+  renderSummary(members);
 }
 
 /**
@@ -136,8 +170,27 @@ function renderTeam() {
  *   - le bloc de fin (le formulaire et le premier renderTeam) est fourni : laisse-le.
  */
 function setupTeam() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « setupTeam ».
-  // TODO ★★★ Les boutons × de « Mon équipe » : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 3, section « Les emplacements ».
+  document.querySelector('#team-toggle').addEventListener('click', () => {
+    if (isInTeam(currentPokemon.id)) {
+      removeFromTeam(currentPokemon.id);
+      renderTeam();
+      updateTeamButton(currentPokemon);
+      return;
+    }
+    const result = addToTeam(currentPokemon.id);
+    renderTeam();
+    updateTeamButton(currentPokemon);
+    showDetailMessage(result.message);
+  });
+
+  document.querySelector('#team-slots').addEventListener('click', (event) => {
+    const removeButton = event.target.closest('.slot-remove');
+    if (!removeButton) {
+      return;
+    }
+    removeFromTeam(Number(removeButton.dataset.id));
+    renderTeam();
+  });
 
   // Fourni : mardi, PHP traitera ce formulaire. Pour l'instant, on bloque l'envoi.
   document.querySelector('#team-form').addEventListener('submit', (event) => {
@@ -224,5 +277,29 @@ function createEmptySlot() {
  * @param {Pokemon[]} members
  */
 function renderSummary(members) {
-  // TODO Bonus ★★★ Indices : page de l'étape 3, section « renderSummary ».
+  const summary = document.querySelector('#team-summary');
+
+  if (members.length === 0) {
+    const waiting = document.createElement('p');
+    waiting.className = 'summary-empty';
+    waiting.textContent = 'Ajoutez des Pokémon depuis leur fiche : le résumé apparaîtra ici.';
+    summary.replaceChildren(waiting);
+    return;
+  }
+
+  const types = members.flatMap((pokemon) => pokemon.types);
+  const uniqueTypes = types.filter((type, index) => types.findIndex((other) => other.key === type.key) === index);
+  const typeList = document.createElement('ul');
+  typeList.className = 'summary-types';
+  typeList.append(...uniqueTypes.map(createTypePill));
+
+  const totals = members.map((pokemon) => pokemon.stats.reduce((sum, stat) => sum + stat.value, 0));
+  const average = Math.round(totals.reduce((sum, total) => sum + total, 0) / members.length);
+  const strong = document.createElement('strong');
+  strong.textContent = average;
+  const averageText = document.createElement('p');
+  averageText.className = 'summary-empty';
+  averageText.append('Moyenne du total des statistiques : ', strong);
+
+  summary.replaceChildren(typeList, averageText);
 }
