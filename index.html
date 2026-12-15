@@ -25,9 +25,6 @@
             <svg class="brand-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
             <h1 id="list-title" class="brand-name">Pokédex</h1>
           </div>
-          <a class="round-button" href="https://pokeisaac.vercel.app/" target="_blank" rel="noopener" title="PokéIsaac, le jeu d'un ami" aria-label="PokéIsaac, le jeu d'un ami (nouvel onglet)" style="display: inline-grid; place-items: center;">
-            <svg aria-hidden="true" viewBox="0 0 24 24" style="width: 18px; height: 18px; stroke-width: 2.2;"><rect x="2" y="6" width="20" height="12" rx="4"></rect><path d="M6.5 12h4M8.5 10v4M15 13h.01M18 11h.01"></path></svg>
-          </a>
           <button type="button" id="open-team" class="chip">
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.7"></path></svg>
             <span>Équipe <span id="team-count">0</span>/6</span>
@@ -49,12 +46,6 @@
         <!-- Status messages: loading, network error, no result. -->
         <p id="list-status" class="status" role="status">Chargement des Pokémon…</p>
         <ul id="pokemon-list" class="grid"></ul>
-        <!-- Step 1 done, step 2 not yet: main.js shows here what your code produced. -->
-        <section id="data-preview" class="data-preview" aria-labelledby="data-preview-title" hidden>
-          <p id="data-preview-title" class="data-preview-banner"></p>
-          <p class="data-preview-text">Voici le Pokémon n° 7, tel que ton code le produit. Leur affichage en cartes, c'est l'étape 2, dans <code>js/pokedex.js</code>.</p>
-          <pre class="data-preview-code"><code id="data-preview-json"></code></pre>
-        </section>
       </main>
     </section>
 
@@ -120,12 +111,13 @@
           </div>
         </section>
 
-        <!-- This form will be handled by PHP on Tuesday. -->
-        <form id="team-form" class="team-form" method="post">
+        <!-- A classic form: PHP handles it (step 7, save-team.php). -->
+        <form id="team-form" class="team-form" method="post" action="save-team.php">
           <label for="team-name">Nom de l'équipe</label>
-          <input id="team-name" name="name" type="text" placeholder="Ex. : Les invincibles" maxlength="40">
+          <input id="team-name" name="name" type="text" placeholder="Ex. : Les invincibles" maxlength="40" required>
           <button type="submit" class="button" disabled>Enregistrer l'équipe</button>
         </form>
+        <p class="team-saved-link"><a href="my-teams.php">Voir mes équipes enregistrées</a></p>
       </main>
     </section>
 
