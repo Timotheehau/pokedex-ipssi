@@ -28,8 +28,10 @@ function getTeam(): array
  */
 function findPokemonName(PDO $db, int $id): ?string
 {
-    // TODO 3 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 3 ».
-    return null;
+    $statement = $db->prepare('SELECT name FROM pokemon WHERE id = :id');
+    $statement->execute(['id' => $id]);
+    $name = $statement->fetchColumn();
+    return $name === false ? null : $name;
 }
 
 /**
