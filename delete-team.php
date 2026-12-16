@@ -4,11 +4,9 @@
 require __DIR__ . '/src/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
-    if ($id !== false && $id !== null) {
-        $statement = getDb()->prepare('DELETE FROM team WHERE id = :id');
-        $statement->execute(['id' => $id]);
-    }
+    // Une requête préparée : l'id vient du formulaire. Les membres partent avec l'équipe (ON DELETE CASCADE).
+    $statement = getDb()->prepare('DELETE FROM team WHERE id = :id');
+    $statement->execute(['id' => (int) filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT)]);
 }
 
 // Fourni : retour à la liste (avec le message seulement si la requête était un POST).
