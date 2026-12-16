@@ -17,6 +17,11 @@ services:
       retries: 20
   app:
     build: .
+    image: timotheehau/pokedex:1.0
+    platform: linux/amd64
+    volumes:
+      - ./:/var/www/html/
+      - ./config.docker.php:/var/www/html/config.php:ro
     ports:
       - "8080:80"
     environment:
